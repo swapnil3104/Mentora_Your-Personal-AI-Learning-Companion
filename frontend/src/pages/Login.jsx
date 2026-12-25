@@ -74,7 +74,9 @@ export const Login = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               label="Student Email"
+              name="email"
               type="email"
+              autoComplete="email"
               placeholder="student@university.edu"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -84,7 +86,9 @@ export const Login = () => {
 
             <Input
               label="Password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

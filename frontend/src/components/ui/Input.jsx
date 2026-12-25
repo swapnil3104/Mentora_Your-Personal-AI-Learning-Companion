@@ -2,15 +2,22 @@ import React from 'react';
 import { cn } from '../../utils/cn';
 
 export const Input = React.forwardRef(
-  ({ className, type = 'text', label, error, helperText, ...props }, ref) => {
+  ({ className, type = 'text', label, error, helperText, id, ...props }, ref) => {
+    const generatedId = React.useId();
+    const inputId = id || generatedId;
+
     return (
       <div className="w-full space-y-1.5">
         {label && (
-          <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary dark:text-text-darkSecondary">
+          <label
+            htmlFor={inputId}
+            className="block text-xs font-semibold uppercase tracking-wider text-text-secondary dark:text-text-darkSecondary"
+          >
             {label}
           </label>
         )}
         <input
+          id={inputId}
           type={type}
           ref={ref}
           className={cn(

@@ -1,6 +1,11 @@
 import re
 import unicodedata
 
+_HYPHEN_BREAK_RE = re.compile(r"(\w+)-\n(\w+)")
+_SPACES_RE = re.compile(r"[ \t]+")
+_EXCESS_NEWLINES_RE = re.compile(r"\n{3,}")
+
+
 def clean_text(text: str) -> str:
     """
     Normalizes and cleans raw extracted text while preserving semantic structure.
@@ -8,23 +13,17 @@ def clean_text(text: str) -> str:
     if not text:
         return ""
 
-    # Normalize unicode characters (NFKC)
-    text = unicodedata.normalize("NFKC", text)
+    # Normalize unicode characters (NFKC) and line endings first
+    text = unicodedata.normalize("NFKC", text).replace("\r\n", "\n").replace("\r", "\n")
 
     # Rejoin hyphenated line-breaks (e.g., 'archi-\ntecture' -> 'architecture')
-    text = re.sub(r"(\w+)-\n(\w+)", r"\1\2", text)
-
-    # Replace carriage returns and vertical whitespace
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = _HYPHEN_BREAK_RE.sub(r"\1\2", text)
 
     # Replace multiple spaces with a single space
-    text = re.sub(r"[ \t]+", " ", text)
+    text = _SPACES_RE.sub(" ", text)
 
     # Collapse 3 or more newlines into 2
-    text = re.sub(r"\n{3,}", "\n\n", text)
+    text = _EXCESS_NEWLINES_RE.sub("\n\n", text)
 
-    # Strip leading/trailing whitespaces per line
-    lines = [line.strip() for line in text.split("\n")]
-    cleaned = "\n".join(lines).strip()
-
-    return cleaned
+    # Strip leading/trailing whitespace per line
+    return "\n".join(line.strip() for line in text.split("\n")).strip()

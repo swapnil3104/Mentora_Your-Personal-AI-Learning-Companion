@@ -88,7 +88,9 @@ export const Register = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               label="Full Name"
+              name="name"
               type="text"
+              autoComplete="name"
               placeholder="Alex Johnson"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -98,7 +100,9 @@ export const Register = () => {
 
             <Input
               label="Student Email"
+              name="email"
               type="email"
+              autoComplete="email"
               placeholder="alex@university.edu"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -107,7 +111,9 @@ export const Register = () => {
 
             <Input
               label="Password"
+              name="password"
               type="password"
+              autoComplete="new-password"
               placeholder="At least 6 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -116,7 +122,9 @@ export const Register = () => {
 
             <Input
               label="Confirm Password"
+              name="confirmPassword"
               type="password"
+              autoComplete="new-password"
               placeholder="Repeat your password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}

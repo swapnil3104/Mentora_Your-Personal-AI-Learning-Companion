@@ -376,7 +376,8 @@ export const VisualLearningStudio = () => {
                       type="button"
                       disabled={isGenerating}
                       onClick={() => setTopic(sug)}
-                      className="text-[11px] px-2 py-1 rounded-lg bg-background-light dark:bg-surface-elevated text-text-secondary hover:text-primary hover:bg-primary/5 transition-colors border border-border-light/60 dark:border-border-dark/60 text-left line-clamp-1"
+                      title={sug}
+                      className="max-w-full min-w-0 truncate text-[11px] px-2 py-1 rounded-lg bg-background-light dark:bg-surface-elevated text-text-secondary hover:text-primary hover:bg-primary/5 transition-colors border border-border-light/60 dark:border-border-dark/60 text-left"
                     >
                       {sug}
                     </button>

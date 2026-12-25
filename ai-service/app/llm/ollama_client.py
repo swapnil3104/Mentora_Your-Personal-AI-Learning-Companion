@@ -19,6 +19,7 @@ class OllamaClient:
         self.base_url = (base_url or settings.OLLAMA_BASE_URL).rstrip("/")
         self.default_model = default_model or settings.LLM_MODEL
         self.timeout = timeout or settings.LLM_TIMEOUT_SECONDS
+        self._session = requests.Session()
 
     def check_health(self) -> Dict[str, Any]:
         """
@@ -26,7 +27,7 @@ class OllamaClient:
         """
         try:
             url = f"{self.base_url}/api/tags"
-            response = requests.get(url, timeout=5)
+            response = self._session.get(url, timeout=5)
             if response.status_code == 200:
                 data = response.json()
                 models = [m.get("name", "") for m in data.get("models", [])]
@@ -110,7 +111,7 @@ class OllamaClient:
         logger.info(f"Ollama generation started with model='{target_model}' (ctx={opts.get('num_ctx')})")
 
         try:
-            response = requests.post(url, json=payload, timeout=req_timeout)
+            response = self._session.post(url, json=payload, timeout=req_timeout)
             duration = round(time.time() - t0, 3)
 
             if response.status_code != 200:
@@ -201,7 +202,7 @@ class OllamaClient:
 
         url = f"{self.base_url}/api/generate"
         try:
-            with requests.post(url, json=payload, stream=True, timeout=req_timeout) as response:
+            with self._session.post(url, json=payload, stream=True, timeout=req_timeout) as response:
                 if response.status_code != 200:
                     raise RuntimeError(f"Ollama stream error {response.status_code}: {response.text}")
 
@@ -242,7 +243,7 @@ class OllamaClient:
         url = f"{self.base_url}/api/chat"
         t0 = time.time()
         try:
-            response = requests.post(url, json=payload, timeout=req_timeout)
+            response = self._session.post(url, json=payload, timeout=req_timeout)
             duration = round(time.time() - t0, 3)
 
             if response.status_code != 200:

@@ -8,8 +8,9 @@ EXPECTED_DIMENSION = 1024
 
 class EmbeddingService:
     def __init__(self, base_url: str = None, model: str = None):
-        self.base_url = base_url or settings.OLLAMA_BASE_URL
+        self.base_url = (base_url or settings.OLLAMA_BASE_URL).rstrip("/")
         self.model = model or settings.EMBEDDING_MODEL
+        self._session = requests.Session()
 
     def generate_single(self, text: str, retries: int = 3) -> List[float]:
         """
@@ -28,19 +29,16 @@ class EmbeddingService:
         last_err = None
         for attempt in range(1, retries + 1):
             try:
-                response = requests.post(endpoint, json=payload, timeout=30)
+                response = self._session.post(endpoint, json=payload, timeout=30)
                 if response.status_code == 200:
                     data = response.json()
                     embedding = data.get("embedding", [])
-                    if len(embedding) == EXPECTED_DIMENSION:
-                        return embedding
-                    else:
+                    if len(embedding) != EXPECTED_DIMENSION:
                         logger.warning(
                             f"Unexpected embedding dimension {len(embedding)} (expected {EXPECTED_DIMENSION})"
                         )
-                        return embedding
-                else:
-                    last_err = f"Ollama error {response.status_code}: {response.text}"
+                    return embedding
+                last_err = f"Ollama error {response.status_code}: {response.text}"
             except Exception as e:
                 last_err = str(e)
 
@@ -51,13 +49,8 @@ class EmbeddingService:
 
     def generate_batch(self, texts: List[str], batch_size: int = 8) -> List[List[float]]:
         """
-        Generates embeddings for a batch of texts sequentially or in sub-batches.
+        Generates embeddings for a list of texts using the persistent HTTP session.
         """
-        results = []
-        for i, text in enumerate(texts):
-            emb = self.generate_single(text)
-            results.append(emb)
-
-        return results
+        return [self.generate_single(text) for text in texts]
 
 embedding_service = EmbeddingService()

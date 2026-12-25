@@ -100,7 +100,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
                 onClick={() => onClose?.()}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all group',
+                    'flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all group',
                     isActive
                       ? 'bg-primary text-white shadow-sm shadow-primary/20'
                       : 'text-text-secondary dark:text-text-darkSecondary hover:bg-black/5 dark:hover:bg-white/5 hover:text-text-primary dark:hover:text-text-darkPrimary'
@@ -109,19 +109,19 @@ export const Sidebar = ({ isOpen, onClose }) => {
               >
                 {({ isActive }) => (
                   <>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
                         className={cn(
-                          'h-4 w-4 transition-transform group-hover:scale-110',
+                          'h-4 w-4 shrink-0 transition-transform group-hover:scale-110',
                           isActive ? 'text-white' : 'text-primary dark:text-primary-dark'
                         )}
                       />
-                      <span>{item.name}</span>
+                      <span className="truncate whitespace-nowrap">{item.name}</span>
                     </div>
                     {item.badge && (
                       <span
                         className={cn(
-                          'text-[10px] font-semibold px-2 py-0.5 rounded-full',
+                          'shrink-0 whitespace-nowrap text-[10px] font-semibold px-2 py-0.5 rounded-full',
                           isActive
                             ? 'bg-white/20 text-white'
                             : 'bg-primary/10 text-primary dark:text-primary-dark'

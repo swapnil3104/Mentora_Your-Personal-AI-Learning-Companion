@@ -3,29 +3,40 @@ const https = require('https');
 const { URL } = require('url');
 const aiConfig = require('../config/ai.config');
 
+const httpAgent = new http.Agent({ keepAlive: true });
+const httpsAgent = new https.Agent({ keepAlive: true });
+
+/**
+ * Builds transport and request options for internal AI Service calls
+ */
+const buildRequest = (endpoint, method, bodyData, extraHeaders = {}) => {
+  const fullUrl = new URL(endpoint, aiConfig.baseUrl);
+  const isHttps = fullUrl.protocol === 'https:';
+  const transport = isHttps ? https : http;
+  const options = {
+    hostname: fullUrl.hostname,
+    port: fullUrl.port || (isHttps ? 443 : 80),
+    path: fullUrl.pathname + fullUrl.search,
+    method,
+    agent: isHttps ? httpsAgent : httpAgent,
+    headers: {
+      'Content-Type': 'application/json',
+      ...extraHeaders,
+      ...(bodyData ? { 'Content-Length': Buffer.byteLength(bodyData) } : {}),
+    },
+    timeout: aiConfig.timeoutMs,
+  };
+  return { transport, options };
+};
+
 /**
  * Lightweight HTTP client for internal communication with Python FastAPI AI Service
  */
 const requestAiService = (endpoint, method = 'GET', data = null) => {
   return new Promise((resolve, reject) => {
     try {
-      const fullUrl = new URL(endpoint, aiConfig.baseUrl);
-      const isHttps = fullUrl.protocol === 'https:';
-      const transport = isHttps ? https : http;
-
       const bodyData = data ? JSON.stringify(data) : null;
-
-      const options = {
-        hostname: fullUrl.hostname,
-        port: fullUrl.port || (isHttps ? 443 : 80),
-        path: fullUrl.pathname + fullUrl.search,
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(bodyData ? { 'Content-Length': Buffer.byteLength(bodyData) } : {}),
-        },
-        timeout: aiConfig.timeoutMs,
-      };
+      const { transport, options } = buildRequest(endpoint, method, bodyData);
 
       const req = transport.request(options, (res) => {
         let responseBody = '';
@@ -112,24 +123,10 @@ const generateChatResponse = async (chatData) => {
 const streamChatRequest = (chatData) => {
   return new Promise((resolve, reject) => {
     try {
-      const fullUrl = new URL(aiConfig.endpoints.chatStream, aiConfig.baseUrl);
-      const isHttps = fullUrl.protocol === 'https:';
-      const transport = isHttps ? https : http;
-
       const bodyData = JSON.stringify(chatData);
-
-      const options = {
-        hostname: fullUrl.hostname,
-        port: fullUrl.port || (isHttps ? 443 : 80),
-        path: fullUrl.pathname + fullUrl.search,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'text/event-stream',
-          'Content-Length': Buffer.byteLength(bodyData),
-        },
-        timeout: aiConfig.timeoutMs,
-      };
+      const { transport, options } = buildRequest(aiConfig.endpoints.chatStream, 'POST', bodyData, {
+        Accept: 'text/event-stream',
+      });
 
       const req = transport.request(options, (res) => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
