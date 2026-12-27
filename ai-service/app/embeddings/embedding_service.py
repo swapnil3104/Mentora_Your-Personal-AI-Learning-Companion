@@ -3,6 +3,7 @@ import requests
 import time
 from app.core.config import settings
 from app.core.logging import logger
+from app.core.observability import start_span, set_attr
 
 EXPECTED_DIMENSION = 1024
 
@@ -27,25 +28,35 @@ class EmbeddingService:
         }
 
         last_err = None
-        for attempt in range(1, retries + 1):
-            try:
-                response = self._session.post(endpoint, json=payload, timeout=30)
-                if response.status_code == 200:
-                    data = response.json()
-                    embedding = data.get("embedding", [])
-                    if len(embedding) != EXPECTED_DIMENSION:
-                        logger.warning(
-                            f"Unexpected embedding dimension {len(embedding)} (expected {EXPECTED_DIMENSION})"
-                        )
-                    return embedding
-                last_err = f"Ollama error {response.status_code}: {response.text}"
-            except Exception as e:
-                last_err = str(e)
+        with start_span(
+            "embedding.generate",
+            span_kind="EMBEDDING",
+            attributes={
+                "embedding.model_name": self.model,
+                "embedding.text_length": len(text),
+            },
+        ) as span:
+            for attempt in range(1, retries + 1):
+                try:
+                    response = self._session.post(endpoint, json=payload, timeout=30)
+                    if response.status_code == 200:
+                        data = response.json()
+                        embedding = data.get("embedding", [])
+                        if len(embedding) != EXPECTED_DIMENSION:
+                            logger.warning(
+                                f"Unexpected embedding dimension {len(embedding)} (expected {EXPECTED_DIMENSION})"
+                            )
+                        set_attr(span, "embedding.dimension", len(embedding))
+                        set_attr(span, "embedding.attempts", attempt)
+                        return embedding
+                    last_err = f"Ollama error {response.status_code}: {response.text}"
+                except Exception as e:
+                    last_err = str(e)
 
-            time.sleep(0.5 * attempt)
+                time.sleep(0.5 * attempt)
 
-        logger.error(f"Embedding generation failed after {retries} attempts: {last_err}")
-        raise RuntimeError(f"Failed to generate embedding with Ollama ({self.model}): {last_err}")
+            logger.error(f"Embedding generation failed after {retries} attempts: {last_err}")
+            raise RuntimeError(f"Failed to generate embedding with Ollama ({self.model}): {last_err}")
 
     def generate_batch(self, texts: List[str], batch_size: int = 8) -> List[List[float]]:
         """

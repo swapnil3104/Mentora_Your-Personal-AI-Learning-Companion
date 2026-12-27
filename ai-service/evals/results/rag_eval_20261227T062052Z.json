@@ -1,0 +1,209 @@
+{
+  "metadata": {
+    "timestamp": "20261227T062052Z",
+    "dataset": "E:\\Mentora\\ai-service\\evals\\dataset.sample.json",
+    "total_items": 7,
+    "retrieval_only": true,
+    "top_k": 5,
+    "min_relevance": 0.35,
+    "rag_model": "qwen2.5:3b",
+    "embedding_model": "bge-m3",
+    "phoenix_enabled": false
+  },
+  "retrieval_summary": {
+    "hit_rate_at_k": 1.0,
+    "recall_at_k": 1.0,
+    "precision_at_k": 0.5833,
+    "mrr": 1.0,
+    "score_mean": 0.5795,
+    "score_min": 0.3518,
+    "score_max": 0.7503,
+    "avg_retrieval_ms": 958.1643,
+    "avg_total_ms": 958.1643,
+    "abstention_accuracy": 1.0
+  },
+  "ragas": {
+    "status": "skipped",
+    "reason": "Skipped by flag (--retrieval-only or --skip-ragas)."
+  },
+  "items": [
+    {
+      "id": "os_kernel_monolithic_vs_microkernel",
+      "query": "What is the difference between a monolithic kernel and a microkernel?",
+      "user_id": "8b4ad3f5-ee1e-4dcf-95be-7af552472d8e",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 1,
+      "retrieved_chunk_ids": [
+        "bb99dc0c-a62d-4ef4-ab0c-c4df67fdbc91_p1_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "precision_at_k": 1.0,
+        "mrr": 1.0,
+        "score_mean": 0.6744,
+        "score_min": 0.6744,
+        "score_max": 0.6744
+      },
+      "retrieval_ms": 6517.26,
+      "total_ms": 6517.26,
+      "answer": null,
+      "ground_truth": "A monolithic kernel executes all operating system services in kernel space, such as Linux. A microkernel removes nonessential components from the kernel and runs them as separate services outside the kernel."
+    },
+    {
+      "id": "os_virtual_memory_demand_paging",
+      "query": "How does virtual memory create the illusion of a large memory space?",
+      "user_id": "8b4ad3f5-ee1e-4dcf-95be-7af552472d8e",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 2,
+      "retrieved_chunk_ids": [
+        "bb99dc0c-a62d-4ef4-ab0c-c4df67fdbc91_p2_c0",
+        "bb99dc0c-a62d-4ef4-ab0c-c4df67fdbc91_p1_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "mrr": 1.0,
+        "score_mean": 0.5511,
+        "score_min": 0.3518,
+        "score_max": 0.7503
+      },
+      "retrieval_ms": 45.92,
+      "total_ms": 45.92,
+      "answer": null,
+      "ground_truth": "Virtual memory creates the illusion of a very large memory space by swapping pages between RAM and disk storage through demand paging."
+    },
+    {
+      "id": "arch_instruction_pipelining_hazards",
+      "query": "What are pipeline hazards and what causes data hazards?",
+      "user_id": "ee3bdb9c-6021-4c34-9d41-9edceb4d3644",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 2,
+      "retrieved_chunk_ids": [
+        "20b51ab1-272d-4f04-8f2e-adc6f0298f58_p1_c0",
+        "20b51ab1-272d-4f04-8f2e-adc6f0298f58_p2_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "mrr": 1.0,
+        "score_mean": 0.5608,
+        "score_min": 0.416,
+        "score_max": 0.7056
+      },
+      "retrieval_ms": 31.83,
+      "total_ms": 31.83,
+      "answer": null,
+      "ground_truth": "Pipeline hazards prevent the next instruction from executing in its designated clock cycle. Data hazards occur when instructions with data dependence modify data in different pipeline stages."
+    },
+    {
+      "id": "os_thrashing_cause",
+      "query": "What causes thrashing in virtual memory systems?",
+      "user_id": "ee3bdb9c-6021-4c34-9d41-9edceb4d3644",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 2,
+      "retrieved_chunk_ids": [
+        "20b51ab1-272d-4f04-8f2e-adc6f0298f58_p2_c0",
+        "20b51ab1-272d-4f04-8f2e-adc6f0298f58_p1_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "mrr": 1.0,
+        "score_mean": 0.5837,
+        "score_min": 0.433,
+        "score_max": 0.7344
+      },
+      "retrieval_ms": 30.76,
+      "total_ms": 30.76,
+      "answer": null,
+      "ground_truth": "Thrashing occurs when a virtual memory subsystem is in a constant state of paging due to a process not having enough frames, causing a very high page fault rate and low CPU utilization."
+    },
+    {
+      "id": "os_process_states_and_scheduling",
+      "query": "What are the five process states and what does preemptive scheduling allow?",
+      "user_id": "1cf417a0-3e7f-4593-8c9c-ca6b12ccaf5f",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 2,
+      "retrieved_chunk_ids": [
+        "a31b8d5b-54d0-487e-8ed0-8ab3186790b6_p1_c0",
+        "a31b8d5b-54d0-487e-8ed0-8ab3186790b6_p2_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "mrr": 1.0,
+        "score_mean": 0.5029,
+        "score_min": 0.3597,
+        "score_max": 0.6461
+      },
+      "retrieval_ms": 35.22,
+      "total_ms": 35.22,
+      "answer": null,
+      "ground_truth": "Process states include New, Ready, Running, Waiting, and Terminated. Preemptive scheduling allows the operating system to interrupt a currently running process when a higher-priority process needs the CPU."
+    },
+    {
+      "id": "os_paging_frames_page_fault",
+      "query": "What happens when a process references a page not present in physical RAM?",
+      "user_id": "1cf417a0-3e7f-4593-8c9c-ca6b12ccaf5f",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 2,
+      "retrieved_chunk_ids": [
+        "a31b8d5b-54d0-487e-8ed0-8ab3186790b6_p2_c0",
+        "a31b8d5b-54d0-487e-8ed0-8ab3186790b6_p1_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "mrr": 1.0,
+        "score_mean": 0.6039,
+        "score_min": 0.5207,
+        "score_max": 0.6871
+      },
+      "retrieval_ms": 24.76,
+      "total_ms": 24.76,
+      "answer": null,
+      "ground_truth": "When a process references a page not present in physical RAM, the MMU triggers a page fault interrupt to bring the page into memory."
+    },
+    {
+      "id": "out_of_scope_abstention",
+      "query": "What is the chemical formula for photosynthesis in plants?",
+      "user_id": "8b4ad3f5-ee1e-4dcf-95be-7af552472d8e",
+      "expect_insufficient_context": true,
+      "insufficient_context": true,
+      "abstention_correct": true,
+      "retrieved_count": 0,
+      "retrieved_chunk_ids": [],
+      "retrieval_metrics": {
+        "hit_at_k": null,
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "mrr": null,
+        "score_mean": null,
+        "score_min": null,
+        "score_max": null
+      },
+      "retrieval_ms": 21.4,
+      "total_ms": 21.4,
+      "answer": null,
+      "ground_truth": "Insufficient context in the uploaded study materials."
+    }
+  ]
+}

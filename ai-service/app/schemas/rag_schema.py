@@ -20,7 +20,7 @@ class RAGQueryRequest(BaseModel):
     document_id: Optional[str] = Field(None, description="Optional single document ID to scope retrieval")
     document_ids: Optional[List[str]] = Field(None, description="Optional multiple document IDs to scope retrieval")
     top_k: int = Field(5, ge=1, le=20, description="Number of chunks to retrieve")
-    min_relevance: float = Field(0.35, ge=0.0, le=1.0, description="Minimum similarity threshold")
+    min_relevance: float = Field(0.50, ge=0.0, le=1.0, description="Minimum similarity threshold")
     mode: RAGMode = Field(RAGMode.STANDARD, description="Answer mode: standard academic or simple explanation")
     conversation_history: Optional[List[Dict[str, str]]] = Field(
         None, description="Recent conversation history [{'role': 'user'|'assistant', 'content': '...'}]"
@@ -44,7 +44,7 @@ class RAGRetrieveRequest(BaseModel):
     document_id: Optional[str] = Field(None, description="Optional single document ID filter")
     document_ids: Optional[List[str]] = Field(None, description="Optional multi-document ID filter")
     top_k: int = Field(5, ge=1, le=20, description="Top K results to return")
-    min_relevance: float = Field(0.35, ge=0.0, le=1.0, description="Minimum relevance threshold")
+    min_relevance: float = Field(0.50, ge=0.0, le=1.0, description="Minimum relevance threshold")
 
 class RetrievedChunkDetail(BaseModel):
     chunk_id: str

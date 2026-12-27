@@ -28,7 +28,10 @@ class Settings(BaseSettings):
 
     # RAG Configuration
     RAG_TOP_K: int = 5
-    RAG_MIN_RELEVANCE: float = 0.35
+    RAG_MIN_RELEVANCE: float = 0.50
+    RAG_RELATIVE_SCORE_RATIO: float = 0.82
+    RAG_HYBRID_ENABLED: bool = True
+    RAG_HYBRID_VECTOR_WEIGHT: float = 0.80
     RAG_MAX_CONTEXT_TOKENS: int = 3000
 
     # LLM Inference Configuration
@@ -36,6 +39,11 @@ class Settings(BaseSettings):
     LLM_NUM_CTX: int = 4096
     LLM_NUM_PREDICT: int = 1500
     LLM_TIMEOUT_SECONDS: int = 180
+
+    # Observability (Arize Phoenix / OpenTelemetry)
+    PHOENIX_ENABLED: bool = False
+    PHOENIX_COLLECTOR_ENDPOINT: str = "http://127.0.0.1:6006/v1/traces"
+    PHOENIX_PROJECT_NAME: str = "mentora-rag"
 
     class Config:
         env_file = str(BASE_DIR / ".env")

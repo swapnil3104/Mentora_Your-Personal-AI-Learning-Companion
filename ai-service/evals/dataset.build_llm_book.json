@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ch1_pretraining_foundation_model",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "What is pretraining in the stages of building an LLM and what is the resulting model called?",
+    "ground_truth": "Pretraining is the first training stage of an LLM, creating an initial pretrained model often called a base or foundation model, such as GPT-3, capable of text completion.",
+    "expected_chunk_ids": [],
+    "expected_pages": [27, 28, 29],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "ch2_bpe_tokenization",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "What tokenization scheme is used to train GPT-2, GPT-3, and ChatGPT, and what library does the book use for it?",
+    "ground_truth": "GPT-2, GPT-3, and the original ChatGPT model use byte pair encoding (BPE) tokenization. The book uses the open source Python library tiktoken to implement BPE.",
+    "expected_chunk_ids": [],
+    "expected_pages": [55, 56],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "ch2_special_context_tokens",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "What special tokens are added in SimpleTokenizerV2 and what are they used for?",
+    "ground_truth": "SimpleTokenizerV2 adds <|endoftext|> as a separator token between texts and <|unk|> for unknown words that are not in the vocabulary.",
+    "expected_chunk_ids": [],
+    "expected_pages": [52, 53, 54],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "ch2_positional_embeddings",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "Why do LLMs need positional embeddings in addition to token embeddings?",
+    "ground_truth": "Because token embeddings are position-independent and the self-attention mechanism is position-agnostic, injecting additional position information helps the LLM know the order of words in a sequence.",
+    "expected_chunk_ids": [],
+    "expected_pages": [67, 68],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "ch3_causal_attention_mask",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "What is the purpose of causal attention in language modeling and how are nonmasked weights normalized?",
+    "ground_truth": "Causal attention modifies the self-attention mechanism to prevent the model from accessing future tokens in the sequence. The nonmasked attention weights are normalized so that each row sums to 1.",
+    "expected_chunk_ids": [],
+    "expected_pages": [96, 97, 98],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "ch3_multi_head_attention",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "What is the main idea behind multi-head attention?",
+    "ground_truth": "Multi-head attention stacks multiple single-head attention modules and runs the attention mechanism multiple times in parallel so the model can attend to different aspects or representation subspaces simultaneously.",
+    "expected_chunk_ids": [],
+    "expected_pages": [105, 106, 107],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "ch4_layer_normalization",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "What does the LayerNorm class normalize activations to in terms of mean and variance?",
+    "ground_truth": "Layer normalization normalizes the activations of each layer across the embedding dimension so they have a mean of 0 and a variance of 1.",
+    "expected_chunk_ids": [],
+    "expected_pages": [122, 123, 124, 125, 126],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "ch4_shortcut_connections",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "Why are shortcut connections added between layers in deep neural networks?",
+    "ground_truth": "Shortcut (skip/residual) connections are inserted between layers to improve training performance and help gradients flow through deep neural networks by mitigating the vanishing gradient problem.",
+    "expected_chunk_ids": [],
+    "expected_pages": [131, 132, 133, 134, 135],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "ch5_temperature_scaling",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "How does a very small temperature like 0.1 affect token sampling during text generation?",
+    "ground_truth": "Applying a very small temperature like 0.1 produces a sharper probability distribution, making multinomial sampling select the most likely token almost 100% of the time, similar to argmax.",
+    "expected_chunk_ids": [],
+    "expected_pages": [176, 177],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "ch5_top_k_sampling",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "How does top-k sampling restrict tokens during text generation?",
+    "ground_truth": "Top-k sampling restricts the sampled tokens to the top-k most likely tokens and masks out the probability scores of all other tokens so they are excluded from selection.",
+    "expected_chunk_ids": [],
+    "expected_pages": [178, 179],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "oos_quantum_error_correction",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "How does the surface code perform quantum error correction on superconducting qubits?",
+    "ground_truth": "Insufficient context in the uploaded study materials.",
+    "expected_chunk_ids": [],
+    "expected_pages": [],
+    "expect_insufficient_context": true
+  },
+  {
+    "id": "oos_photosynthesis_calvin_cycle",
+    "user_id": "eval-book-llm-scratch",
+    "document_id": "book-build-llms-full",
+    "query": "What enzyme catalyzes carbon fixation in the Calvin cycle during photosynthesis?",
+    "ground_truth": "Insufficient context in the uploaded study materials.",
+    "expected_chunk_ids": [],
+    "expected_pages": [],
+    "expect_insufficient_context": true
+  }
+]

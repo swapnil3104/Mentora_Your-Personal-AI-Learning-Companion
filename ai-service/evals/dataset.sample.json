@@ -1,0 +1,72 @@
+[
+  {
+    "id": "os_kernel_monolithic_vs_microkernel",
+    "user_id": "8b4ad3f5-ee1e-4dcf-95be-7af552472d8e",
+    "document_id": "bb99dc0c-a62d-4ef4-ab0c-c4df67fdbc91",
+    "query": "What is the difference between a monolithic kernel and a microkernel?",
+    "ground_truth": "A monolithic kernel executes all operating system services in kernel space, such as Linux. A microkernel removes nonessential components from the kernel and runs them as separate services outside the kernel.",
+    "expected_chunk_ids": ["bb99dc0c-a62d-4ef4-ab0c-c4df67fdbc91_p1_c0"],
+    "expected_pages": [1],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "os_virtual_memory_demand_paging",
+    "user_id": "8b4ad3f5-ee1e-4dcf-95be-7af552472d8e",
+    "document_id": "bb99dc0c-a62d-4ef4-ab0c-c4df67fdbc91",
+    "query": "How does virtual memory create the illusion of a large memory space?",
+    "ground_truth": "Virtual memory creates the illusion of a very large memory space by swapping pages between RAM and disk storage through demand paging.",
+    "expected_chunk_ids": ["bb99dc0c-a62d-4ef4-ab0c-c4df67fdbc91_p2_c0"],
+    "expected_pages": [2],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "arch_instruction_pipelining_hazards",
+    "user_id": "ee3bdb9c-6021-4c34-9d41-9edceb4d3644",
+    "document_id": "20b51ab1-272d-4f04-8f2e-adc6f0298f58",
+    "query": "What are pipeline hazards and what causes data hazards?",
+    "ground_truth": "Pipeline hazards prevent the next instruction from executing in its designated clock cycle. Data hazards occur when instructions with data dependence modify data in different pipeline stages.",
+    "expected_chunk_ids": ["20b51ab1-272d-4f04-8f2e-adc6f0298f58_p1_c0"],
+    "expected_pages": [1],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "os_thrashing_cause",
+    "user_id": "ee3bdb9c-6021-4c34-9d41-9edceb4d3644",
+    "document_id": "20b51ab1-272d-4f04-8f2e-adc6f0298f58",
+    "query": "What causes thrashing in virtual memory systems?",
+    "ground_truth": "Thrashing occurs when a virtual memory subsystem is in a constant state of paging due to a process not having enough frames, causing a very high page fault rate and low CPU utilization.",
+    "expected_chunk_ids": ["20b51ab1-272d-4f04-8f2e-adc6f0298f58_p2_c0"],
+    "expected_pages": [2],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "os_process_states_and_scheduling",
+    "user_id": "1cf417a0-3e7f-4593-8c9c-ca6b12ccaf5f",
+    "document_id": "a31b8d5b-54d0-487e-8ed0-8ab3186790b6",
+    "query": "What are the five process states and what does preemptive scheduling allow?",
+    "ground_truth": "Process states include New, Ready, Running, Waiting, and Terminated. Preemptive scheduling allows the operating system to interrupt a currently running process when a higher-priority process needs the CPU.",
+    "expected_chunk_ids": ["a31b8d5b-54d0-487e-8ed0-8ab3186790b6_p1_c0"],
+    "expected_pages": [1],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "os_paging_frames_page_fault",
+    "user_id": "1cf417a0-3e7f-4593-8c9c-ca6b12ccaf5f",
+    "document_id": "a31b8d5b-54d0-487e-8ed0-8ab3186790b6",
+    "query": "What happens when a process references a page not present in physical RAM?",
+    "ground_truth": "When a process references a page not present in physical RAM, the MMU triggers a page fault interrupt to bring the page into memory.",
+    "expected_chunk_ids": ["a31b8d5b-54d0-487e-8ed0-8ab3186790b6_p2_c0"],
+    "expected_pages": [2],
+    "expect_insufficient_context": false
+  },
+  {
+    "id": "out_of_scope_abstention",
+    "user_id": "8b4ad3f5-ee1e-4dcf-95be-7af552472d8e",
+    "document_id": "bb99dc0c-a62d-4ef4-ab0c-c4df67fdbc91",
+    "query": "What is the chemical formula for photosynthesis in plants?",
+    "ground_truth": "Insufficient context in the uploaded study materials.",
+    "expected_chunk_ids": [],
+    "expected_pages": [],
+    "expect_insufficient_context": true
+  }
+]

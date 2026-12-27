@@ -1,0 +1,367 @@
+{
+  "metadata": {
+    "timestamp": "20261227T062950Z",
+    "dataset": "evals\\dataset.build_llm_book.json",
+    "total_items": 12,
+    "retrieval_only": true,
+    "top_k": 5,
+    "min_relevance": 0.5,
+    "rag_model": "qwen2.5:3b",
+    "embedding_model": "bge-m3",
+    "phoenix_enabled": false
+  },
+  "retrieval_summary": {
+    "hit_rate_at_k": 1.0,
+    "recall_at_k": 0.64,
+    "precision_at_k": 0.4,
+    "mrr": 0.8,
+    "score_mean": 0.6245,
+    "score_min": 0.5417,
+    "score_max": 0.729,
+    "avg_retrieval_ms": 61.5742,
+    "avg_total_ms": 61.5742,
+    "abstention_accuracy": 1.0
+  },
+  "ragas": {
+    "status": "skipped",
+    "reason": "Skipped by flag (--retrieval-only or --skip-ragas)."
+  },
+  "items": [
+    {
+      "id": "ch1_pretraining_foundation_model",
+      "query": "What is pretraining in the stages of building an LLM and what is the resulting model called?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p2_c0",
+        "book-build-llms-full_p29_c0",
+        "book-build-llms-full_p28_c0",
+        "book-build-llms-full_p227_c0",
+        "book-build-llms-full_p37_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6667,
+        "precision_at_k": 0.4,
+        "mrr": 0.5,
+        "score_mean": 0.6826,
+        "score_min": 0.6443,
+        "score_max": 0.7153
+      },
+      "retrieval_ms": 160.46,
+      "total_ms": 160.46,
+      "answer": null,
+      "ground_truth": "Pretraining is the first training stage of an LLM, creating an initial pretrained model often called a base or foundation model, such as GPT-3, capable of text completion."
+    },
+    {
+      "id": "ch2_bpe_tokenization",
+      "query": "What tokenization scheme is used to train GPT-2, GPT-3, and ChatGPT, and what library does the book use for it?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p33_c0",
+        "book-build-llms-full_p55_c0",
+        "book-build-llms-full_p71_c0",
+        "book-build-llms-full_p116_c0",
+        "book-build-llms-full_p143_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "precision_at_k": 0.2,
+        "mrr": 0.5,
+        "score_mean": 0.5651,
+        "score_min": 0.5591,
+        "score_max": 0.5688
+      },
+      "retrieval_ms": 128.3,
+      "total_ms": 128.3,
+      "answer": null,
+      "ground_truth": "GPT-2, GPT-3, and the original ChatGPT model use byte pair encoding (BPE) tokenization. The book uses the open source Python library tiktoken to implement BPE."
+    },
+    {
+      "id": "ch2_special_context_tokens",
+      "query": "What special tokens are added in SimpleTokenizerV2 and what are they used for?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p51_c0",
+        "book-build-llms-full_p53_c0",
+        "book-build-llms-full_p55_c0",
+        "book-build-llms-full_p236_c0",
+        "book-build-llms-full_p49_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.3333,
+        "precision_at_k": 0.2,
+        "mrr": 0.5,
+        "score_mean": 0.5826,
+        "score_min": 0.5417,
+        "score_max": 0.6504
+      },
+      "retrieval_ms": 92.23,
+      "total_ms": 92.23,
+      "answer": null,
+      "ground_truth": "SimpleTokenizerV2 adds <|endoftext|> as a separator token between texts and <|unk|> for unknown words that are not in the vocabulary."
+    },
+    {
+      "id": "ch2_positional_embeddings",
+      "query": "Why do LLMs need positional embeddings in addition to token embeddings?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p67_c0",
+        "book-build-llms-full_p70_c0",
+        "book-build-llms-full_p71_c0",
+        "book-build-llms-full_p65_c0",
+        "book-build-llms-full_p63_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "precision_at_k": 0.2,
+        "mrr": 1.0,
+        "score_mean": 0.6631,
+        "score_min": 0.605,
+        "score_max": 0.729
+      },
+      "retrieval_ms": 68.35,
+      "total_ms": 68.35,
+      "answer": null,
+      "ground_truth": "Because token embeddings are position-independent and the self-attention mechanism is position-agnostic, injecting additional position information helps the LLM know the order of words in a sequence."
+    },
+    {
+      "id": "ch3_causal_attention_mask",
+      "query": "What is the purpose of causal attention in language modeling and how are nonmasked weights normalized?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p97_c0",
+        "book-build-llms-full_p96_c0",
+        "book-build-llms-full_p96_c1",
+        "book-build-llms-full_p99_c0",
+        "book-build-llms-full_p102_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6667,
+        "precision_at_k": 0.6,
+        "mrr": 1.0,
+        "score_mean": 0.6066,
+        "score_min": 0.5827,
+        "score_max": 0.675
+      },
+      "retrieval_ms": 68.76,
+      "total_ms": 68.76,
+      "answer": null,
+      "ground_truth": "Causal attention modifies the self-attention mechanism to prevent the model from accessing future tokens in the sequence. The nonmasked attention weights are normalized so that each row sums to 1."
+    },
+    {
+      "id": "ch3_multi_head_attention",
+      "query": "What is the main idea behind multi-head attention?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p105_c0",
+        "book-build-llms-full_p108_c0",
+        "book-build-llms-full_p135_c1",
+        "book-build-llms-full_p96_c0",
+        "book-build-llms-full_p73_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.3333,
+        "precision_at_k": 0.2,
+        "mrr": 1.0,
+        "score_mean": 0.6409,
+        "score_min": 0.6143,
+        "score_max": 0.6785
+      },
+      "retrieval_ms": 42.09,
+      "total_ms": 42.09,
+      "answer": null,
+      "ground_truth": "Multi-head attention stacks multiple single-head attention modules and runs the attention mechanism multiple times in parallel so the model can attend to different aspects or representation subspaces simultaneously."
+    },
+    {
+      "id": "ch4_layer_normalization",
+      "query": "What does the LayerNorm class normalize activations to in terms of mean and variance?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p125_c0",
+        "book-build-llms-full_p121_c1",
+        "book-build-llms-full_p126_c0",
+        "book-build-llms-full_p123_c0",
+        "book-build-llms-full_p121_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.6,
+        "precision_at_k": 0.6,
+        "mrr": 1.0,
+        "score_mean": 0.6289,
+        "score_min": 0.6057,
+        "score_max": 0.6524
+      },
+      "retrieval_ms": 30.02,
+      "total_ms": 30.02,
+      "answer": null,
+      "ground_truth": "Layer normalization normalizes the activations of each layer across the embedding dimension so they have a mean of 0 and a variance of 1."
+    },
+    {
+      "id": "ch4_shortcut_connections",
+      "query": "Why are shortcut connections added between layers in deep neural networks?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p131_c0",
+        "book-build-llms-full_p132_c0",
+        "book-build-llms-full_p133_c0",
+        "book-build-llms-full_p135_c0",
+        "book-build-llms-full_p137_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 0.8,
+        "precision_at_k": 0.8,
+        "mrr": 1.0,
+        "score_mean": 0.6365,
+        "score_min": 0.5458,
+        "score_max": 0.6988
+      },
+      "retrieval_ms": 29.99,
+      "total_ms": 29.99,
+      "answer": null,
+      "ground_truth": "Shortcut (skip/residual) connections are inserted between layers to improve training performance and help gradients flow through deep neural networks by mitigating the vanishing gradient problem."
+    },
+    {
+      "id": "ch5_temperature_scaling",
+      "query": "How does a very small temperature like 0.1 affect token sampling during text generation?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p174_c0",
+        "book-build-llms-full_p177_c0",
+        "book-build-llms-full_p176_c0",
+        "book-build-llms-full_p189_c0",
+        "book-build-llms-full_p180_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.4,
+        "mrr": 0.5,
+        "score_mean": 0.628,
+        "score_min": 0.5957,
+        "score_max": 0.6549
+      },
+      "retrieval_ms": 31.44,
+      "total_ms": 31.44,
+      "answer": null,
+      "ground_truth": "Applying a very small temperature like 0.1 produces a sharper probability distribution, making multinomial sampling select the most likely token almost 100% of the time, similar to argmax."
+    },
+    {
+      "id": "ch5_top_k_sampling",
+      "query": "How does top-k sampling restrict tokens during text generation?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": false,
+      "insufficient_context": false,
+      "abstention_correct": null,
+      "retrieved_count": 5,
+      "retrieved_chunk_ids": [
+        "book-build-llms-full_p178_c0",
+        "book-build-llms-full_p179_c0",
+        "book-build-llms-full_p174_c0",
+        "book-build-llms-full_p189_c0",
+        "book-build-llms-full_p177_c0"
+      ],
+      "retrieval_metrics": {
+        "hit_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.4,
+        "mrr": 1.0,
+        "score_mean": 0.6109,
+        "score_min": 0.5801,
+        "score_max": 0.7005
+      },
+      "retrieval_ms": 31.38,
+      "total_ms": 31.38,
+      "answer": null,
+      "ground_truth": "Top-k sampling restricts the sampled tokens to the top-k most likely tokens and masks out the probability scores of all other tokens so they are excluded from selection."
+    },
+    {
+      "id": "oos_quantum_error_correction",
+      "query": "How does the surface code perform quantum error correction on superconducting qubits?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": true,
+      "insufficient_context": true,
+      "abstention_correct": true,
+      "retrieved_count": 0,
+      "retrieved_chunk_ids": [],
+      "retrieval_metrics": {
+        "hit_at_k": null,
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "mrr": null,
+        "score_mean": null,
+        "score_min": null,
+        "score_max": null
+      },
+      "retrieval_ms": 28.61,
+      "total_ms": 28.61,
+      "answer": null,
+      "ground_truth": "Insufficient context in the uploaded study materials."
+    },
+    {
+      "id": "oos_photosynthesis_calvin_cycle",
+      "query": "What enzyme catalyzes carbon fixation in the Calvin cycle during photosynthesis?",
+      "user_id": "eval-book-llm-scratch",
+      "expect_insufficient_context": true,
+      "insufficient_context": true,
+      "abstention_correct": true,
+      "retrieved_count": 0,
+      "retrieved_chunk_ids": [],
+      "retrieval_metrics": {
+        "hit_at_k": null,
+        "recall_at_k": null,
+        "precision_at_k": null,
+        "mrr": null,
+        "score_mean": null,
+        "score_min": null,
+        "score_max": null
+      },
+      "retrieval_ms": 27.26,
+      "total_ms": 27.26,
+      "answer": null,
+      "ground_truth": "Insufficient context in the uploaded study materials."
+    }
+  ]
+}

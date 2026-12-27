@@ -64,7 +64,7 @@ services:
       ENVIRONMENT: production
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
       CHROMA_PERSIST_DIRECTORY: /app/chroma_data
       CHROMA_COLLECTION_NAME: ${CHROMA_COLLECTION:-mentora_study_materials}

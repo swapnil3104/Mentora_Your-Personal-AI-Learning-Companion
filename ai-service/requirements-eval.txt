@@ -1,0 +1,25 @@
+# Optional evaluation & observability dependencies for Mentora AI Service
+# Install with:
+#   pip install -r requirements-eval.txt
+#
+# Note (Windows / Python 3.14 without MSVC Build Tools):
+# `ragas` depends on `scikit-network` (only used by knowledge-graph testset
+# generation, not RAG evaluation metrics). Install ragas with `--no-deps`:
+#   pip install arize-phoenix-otel openinference-semantic-conventions langchain-ollama datasets tiktoken diskcache appdirs instructor langchain-community langchain-openai
+#   pip install --no-deps ragas
+#
+# To run the local Arize Phoenix UI server:
+#   pip install arize-phoenix
+#   python -m phoenix.server.main serve
+
+arize-phoenix-otel>=0.17.0
+openinference-semantic-conventions>=0.1.40
+langchain-ollama>=1.0.0
+datasets>=4.0.0
+tiktoken>=0.12.0
+diskcache>=5.6.3
+appdirs>=1.4.4
+instructor>=1.0.0
+langchain-community>=0.4.0
+langchain-openai>=1.0.0
+ragas>=0.4.0

@@ -4,6 +4,7 @@ import json
 import time
 from app.core.config import settings
 from app.core.logging import logger
+from app.core.observability import start_span, set_attr
 
 class OllamaClient:
     """
@@ -110,71 +111,90 @@ class OllamaClient:
         t0 = time.time()
         logger.info(f"Ollama generation started with model='{target_model}' (ctx={opts.get('num_ctx')})")
 
-        try:
-            response = self._session.post(url, json=payload, timeout=req_timeout)
-            duration = round(time.time() - t0, 3)
+        with start_span(
+            "llm.ollama.generate",
+            span_kind="LLM",
+            attributes={
+                "llm.model_name": target_model,
+                "llm.invocation_parameters": opts,
+                "input.value": prompt,
+                "llm.system_prompt": system,
+            },
+        ) as span:
+            try:
+                response = self._session.post(url, json=payload, timeout=req_timeout)
+                duration = round(time.time() - t0, 3)
 
-            if response.status_code != 200:
-                logger.error(f"Ollama returned status {response.status_code}: {response.text}")
-                raise RuntimeError(f"Ollama error {response.status_code}: {response.text}")
+                if response.status_code != 200:
+                    logger.error(f"Ollama returned status {response.status_code}: {response.text}")
+                    raise RuntimeError(f"Ollama error {response.status_code}: {response.text}")
 
-            data = response.json()
-            response_text = data.get("response", "").strip()
-            thinking_trace = data.get("thinking", "").strip() or None
-            done_reason = data.get("done_reason", "unknown")
+                data = response.json()
+                response_text = data.get("response", "").strip()
+                thinking_trace = data.get("thinking", "").strip() or None
+                done_reason = data.get("done_reason", "unknown")
+                prompt_eval_count = data.get("prompt_eval_count", 0)
+                eval_count = data.get("eval_count", 0)
 
-            # Resilient fallback: if reasoning model exhausts tokens while thinking, fallback to standard LLM
-            if not response_text and done_reason == "length" and target_model != "qwen2.5:3b":
-                logger.warning(
-                    f"Model '{target_model}' reached token limit before generating response text. "
-                    f"Attempting resilient fallback to 'qwen2.5:3b'..."
-                )
-                try:
-                    fallback_opts = dict(opts)
-                    fallback_opts["num_predict"] = 500
-                    return self.generate(
-                        prompt=prompt,
-                        system=system,
-                        model="qwen2.5:3b",
-                        options=fallback_opts,
-                        timeout=30,
-                        format=format,
+                set_attr(span, "output.value", response_text)
+                set_attr(span, "llm.done_reason", done_reason)
+                set_attr(span, "llm.duration_s", duration)
+                set_attr(span, "llm.token_count.prompt", prompt_eval_count)
+                set_attr(span, "llm.token_count.completion", eval_count)
+                set_attr(span, "llm.token_count.total", prompt_eval_count + eval_count)
+
+                # Resilient fallback: if reasoning model exhausts tokens while thinking, fallback to standard LLM
+                if not response_text and done_reason == "length" and target_model != "qwen2.5:3b":
+                    logger.warning(
+                        f"Model '{target_model}' reached token limit before generating response text. "
+                        f"Attempting resilient fallback to 'qwen2.5:3b'..."
                     )
-                except Exception as fb_err:
-                    logger.warning(f"Fallback to qwen2.5:3b failed: {fb_err}")
+                    try:
+                        fallback_opts = dict(opts)
+                        fallback_opts["num_predict"] = 500
+                        return self.generate(
+                            prompt=prompt,
+                            system=system,
+                            model="qwen2.5:3b",
+                            options=fallback_opts,
+                            timeout=30,
+                            format=format,
+                        )
+                    except Exception as fb_err:
+                        logger.warning(f"Fallback to qwen2.5:3b failed: {fb_err}")
 
-            logger.info(f"Ollama generation completed in {duration}s (done_reason={done_reason})")
-            return {
-                "text": response_text,
-                "thinking": thinking_trace,
-                "duration_s": duration,
-                "done_reason": done_reason,
-                "model": target_model,
-                "prompt_eval_count": data.get("prompt_eval_count", 0),
-                "eval_count": data.get("eval_count", 0),
-            }
-        except requests.exceptions.Timeout:
-            logger.warning(f"Ollama request timed out after {req_timeout}s for model '{target_model}'")
-            if target_model != "qwen2.5:3b":
-                logger.info("Attempting resilient fallback to 'qwen2.5:3b'...")
-                try:
-                    return self.generate(
-                        prompt=prompt,
-                        system=system,
-                        model="qwen2.5:3b",
-                        options=options,
-                        timeout=45,
-                        format=format,
-                    )
-                except Exception as fb_err:
-                    logger.error(f"Fallback to qwen2.5:3b also failed: {fb_err}")
-            raise TimeoutError(f"Ollama request timed out after {req_timeout} seconds.")
-        except requests.exceptions.ConnectionError as e:
-            logger.error(f"Could not connect to Ollama at {self.base_url}: {e}")
-            raise ConnectionError(f"Could not connect to Ollama server at {self.base_url}")
-        except Exception as e:
-            logger.error(f"Ollama generation failed: {e}")
-            raise
+                logger.info(f"Ollama generation completed in {duration}s (done_reason={done_reason})")
+                return {
+                    "text": response_text,
+                    "thinking": thinking_trace,
+                    "duration_s": duration,
+                    "done_reason": done_reason,
+                    "model": target_model,
+                    "prompt_eval_count": prompt_eval_count,
+                    "eval_count": eval_count,
+                }
+            except requests.exceptions.Timeout:
+                logger.warning(f"Ollama request timed out after {req_timeout}s for model '{target_model}'")
+                if target_model != "qwen2.5:3b":
+                    logger.info("Attempting resilient fallback to 'qwen2.5:3b'...")
+                    try:
+                        return self.generate(
+                            prompt=prompt,
+                            system=system,
+                            model="qwen2.5:3b",
+                            options=options,
+                            timeout=45,
+                            format=format,
+                        )
+                    except Exception as fb_err:
+                        logger.error(f"Fallback to qwen2.5:3b also failed: {fb_err}")
+                raise TimeoutError(f"Ollama request timed out after {req_timeout} seconds.")
+            except requests.exceptions.ConnectionError as e:
+                logger.error(f"Could not connect to Ollama at {self.base_url}: {e}")
+                raise ConnectionError(f"Could not connect to Ollama server at {self.base_url}")
+            except Exception as e:
+                logger.error(f"Ollama generation failed: {e}")
+                raise
 
     def generate_stream(
         self,

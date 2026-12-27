@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.logging import logger
+from app.core.observability import init_tracing
 from app.api.document_routes import router as document_router
 from app.api.rag_routes import router as rag_router
 from app.api.chat_routes import router as chat_router
@@ -96,6 +97,7 @@ app.include_router(visualization_router)
 
 @app.on_event("startup")
 async def startup_event():
+    init_tracing()
     logger.info("Mentora AI Service started successfully.")
 
 if __name__ == "__main__":
