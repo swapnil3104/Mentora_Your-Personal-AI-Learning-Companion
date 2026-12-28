@@ -45,6 +45,26 @@ export const ReactFlowRenderer = ({
     const rootNodes = rawNodes.filter((n) => incomingEdgeCounts[n.id] === 0 || n.type === 'root');
     const rootId = rootNodes[0]?.id || rawNodes[0]?.id;
 
+    // Precompute branch positions for even radial spacing in mind maps
+    const branchNodes = rawNodes.filter((n) => n.type === 'branch' && n.id !== rootId);
+    const branchAngleMap = {};
+    branchNodes.forEach((b, bIdx) => {
+      branchAngleMap[b.id] = (bIdx / Math.max(1, branchNodes.length)) * 2 * Math.PI - Math.PI / 2;
+    });
+
+    const subtopicSiblingsByParent = {};
+    if (isMindMap) {
+      rawNodes.forEach((n) => {
+        if (n.id === rootId || n.type === 'root' || n.type === 'branch') return;
+        const parentEdge = rawEdges.find((e) => e.target === n.id);
+        const parentKey = parentEdge?.source || rootId;
+        if (!subtopicSiblingsByParent[parentKey]) {
+          subtopicSiblingsByParent[parentKey] = [];
+        }
+        subtopicSiblingsByParent[parentKey].push(n.id);
+      });
+    }
+
     // Layout configuration
     const computedNodes = rawNodes.map((n, idx) => {
       let x = 200;
@@ -56,18 +76,22 @@ export const ReactFlowRenderer = ({
           x = 400;
           y = 300;
         } else if (n.type === 'branch') {
-          // Spread main branches in a circle
-          const branchIdx = idx;
-          const angle = (branchIdx / Math.max(1, nodeCount)) * 2 * Math.PI;
+          // Spread main branches evenly around the root
+          const angle = branchAngleMap[n.id] ?? (idx / Math.max(1, nodeCount)) * 2 * Math.PI;
           x = 400 + Math.cos(angle) * 280;
-          y = 300 + Math.sin(angle) * 200;
+          y = 300 + Math.sin(angle) * 210;
         } else {
-          // Subtopics
+          // Position subtopics around their parent branch angle
           const parentEdge = rawEdges.find((e) => e.target === n.id);
-          const parentIdx = rawNodes.findIndex((pn) => pn.id === parentEdge?.source);
-          const offsetAngle = ((parentIdx + 1) * 0.7) + (idx * 0.4);
-          x = 400 + Math.cos(offsetAngle) * 440;
-          y = 300 + Math.sin(offsetAngle) * 320;
+          const parentKey = parentEdge?.source || rootId;
+          const siblings = subtopicSiblingsByParent[parentKey] || [n.id];
+          const sibIdx = Math.max(0, siblings.indexOf(n.id));
+          const baseAngle = branchAngleMap[parentKey] ?? 0;
+          const spread = Math.min(0.9, 0.35 * siblings.length);
+          const offset = siblings.length > 1 ? ((sibIdx / (siblings.length - 1)) - 0.5) * spread : 0;
+          const angle = baseAngle + offset;
+          x = 400 + Math.cos(angle) * 460;
+          y = 300 + Math.sin(angle) * 340;
         }
       } else {
         // Concept Map Layered Grid layout
@@ -92,6 +116,7 @@ export const ReactFlowRenderer = ({
           label: n.label,
           description: n.description || '',
           type: n.type || 'concept',
+          category: n.category || '',
           isRoot,
         },
         style: {
@@ -114,7 +139,7 @@ export const ReactFlowRenderer = ({
           minWidth: '140px',
           maxWidth: '220px',
           textAlign: 'center',
-          cursor: isEditable ? 'pointer' : 'default',
+          cursor: 'default',
         },
       };
     });
@@ -124,7 +149,7 @@ export const ReactFlowRenderer = ({
       source: e.source,
       target: e.target,
       label: e.label || '',
-      type: isMindMap ? 'smoothstep' : 'default',
+      type: e.type && e.type !== 'default' ? e.type : (isMindMap ? 'smoothstep' : 'default'),
       animated: isMindMap,
       markerEnd: {
         type: MarkerType.ArrowClosed,
@@ -138,28 +163,46 @@ export const ReactFlowRenderer = ({
     }));
 
     return { nodes: computedNodes, edges: computedEdges };
-  }, [data, visualizationType, isEditable]);
+  }, [data, visualizationType]);
 
   useEffect(() => {
     setNodes(initialLayout.nodes);
     setEdges(initialLayout.edges);
-  }, [initialLayout]);
+  }, [initialLayout, setNodes, setEdges]);
+
+  // Update node cursors and clear edit selection without resetting positions
+  useEffect(() => {
+    setNodes((prev) =>
+      prev.map((n) => ({
+        ...n,
+        style: {
+          ...n.style,
+          cursor: isEditable ? 'pointer' : 'default',
+        },
+      }))
+    );
+    if (!isEditable) {
+      setSelectedNode(null);
+    }
+  }, [isEditable, setNodes]);
 
   const onNodeClick = useCallback(
     (event, node) => {
+      if (!isEditable) return;
       setSelectedNode(node);
       setEditingLabel(node.data.label);
     },
-    []
+    [isEditable]
   );
 
   const saveNodeEdit = () => {
     if (!selectedNode) return;
+    const trimmedLabel = editingLabel.trim() || selectedNode.data.label;
     const updatedNodes = nodes.map((n) => {
       if (n.id === selectedNode.id) {
         return {
           ...n,
-          data: { ...n.data, label: editingLabel },
+          data: { ...n.data, label: trimmedLabel },
         };
       }
       return n;
@@ -169,19 +212,27 @@ export const ReactFlowRenderer = ({
     setSelectedNode(null);
 
     if (onDataChange) {
+      const updatedRootNode =
+        data?.root_node && data.root_node.id === selectedNode.id
+          ? { ...data.root_node, label: trimmedLabel }
+          : data?.root_node;
+
       onDataChange({
         ...data,
+        ...(updatedRootNode ? { root_node: updatedRootNode } : {}),
         nodes: updatedNodes.map((un) => ({
           id: un.id,
           label: un.data.label,
           description: un.data.description,
           type: un.data.type,
+          ...(un.data.category ? { category: un.data.category } : {}),
         })),
         edges: edges.map((e) => ({
           id: e.id,
           source: e.source,
           target: e.target,
           label: e.label,
+          type: e.type || 'default',
         })),
       });
     }

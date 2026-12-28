@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/Card';
 import { Badge } from '../ui/Badge';
@@ -24,6 +24,15 @@ export const VisualizationCanvas = ({
   const [currentData, setCurrentData] = useState(visualization?.generatedData || {});
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // Sync local editor state whenever the selected/generated visualization changes
+  useEffect(() => {
+    setCurrentData(visualization?.generatedData || {});
+    setHasEdits(false);
+    setIsEditable(false);
+    setZoom(1);
+    setSaveSuccess(false);
+  }, [visualization?.id, visualization?.generatedData]);
 
   if (!visualization) {
     return (

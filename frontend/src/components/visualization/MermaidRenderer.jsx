@@ -14,32 +14,34 @@ export const MermaidRenderer = ({
   const [rendering, setRendering] = useState(false);
 
   useEffect(() => {
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: 'default',
-      securityLevel: 'strict',
-      flowchart: {
-        useMaxWidth: false,
-        htmlLabels: true,
-        curve: 'basis',
-      },
-      fontFamily: 'Inter, system-ui, sans-serif',
-    });
-  }, []);
-
-  useEffect(() => {
     let isMounted = true;
+    const uniqueId = `mermaid-svg-${Math.random().toString(36).substring(2, 9)}`;
+
     if (!chart || !chart.trim()) {
       setSvgContent('');
+      setError(null);
+      setRendering(false);
       return;
     }
 
     const renderChart = async () => {
       setRendering(true);
       setError(null);
-      const uniqueId = `mermaid-svg-${Math.random().toString(36).substring(2, 9)}`;
 
       try {
+        const isDark = document.documentElement.classList.contains('dark');
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'strict',
+          flowchart: {
+            useMaxWidth: false,
+            htmlLabels: true,
+            curve: 'basis',
+          },
+          fontFamily: 'Inter, system-ui, sans-serif',
+        });
+
         const cleanChart = chart.replace(/\\n/g, '\n').trim();
         const { svg } = await mermaid.render(uniqueId, cleanChart);
         if (isMounted) {
@@ -60,11 +62,9 @@ export const MermaidRenderer = ({
 
     return () => {
       isMounted = false;
-      // Cleanup any dangling temporary elements mermaid may inject
-      const existing = document.getElementById(renderDivRef.current?.id);
-      if (existing && existing.tagName === 'svg') {
-        existing.remove();
-      }
+      // Cleanup any dangling temporary elements mermaid may inject on error/unmount
+      document.getElementById(uniqueId)?.remove();
+      document.getElementById(`d${uniqueId}`)?.remove();
     };
   }, [chart]);
 

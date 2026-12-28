@@ -119,7 +119,7 @@ def run_ragas_evaluation(
     try:
         from datasets import Dataset
         from langchain_ollama import ChatOllama, OllamaEmbeddings
-        from ragas import evaluate
+        from ragas import RunConfig, evaluate
         from ragas.embeddings import LangchainEmbeddingsWrapper
         from ragas.llms import LangchainLLMWrapper
         from ragas.metrics import (
@@ -165,6 +165,7 @@ def run_ragas_evaluation(
         metrics=metrics,
         llm=llm,
         embeddings=embeddings,
+        run_config=RunConfig(timeout=180, max_workers=2),
         raise_exceptions=False,
     )
     duration_s = round(time.time() - t0, 2)
@@ -330,22 +331,27 @@ def main() -> None:
             span_kind="CHAIN",
             attributes={"eval.item_id": item_id, "input.value": query},
         ) as span:
-            t_ret0 = time.time()
-            chunks, ret_insufficient = rag_retriever.retrieve(
-                query=query,
-                user_id=user_id,
-                document_id=document_id,
-                document_ids=document_ids,
-                top_k=args.top_k,
-                min_relevance=args.min_relevance,
-            )
-            retrieval_ms = round((time.time() - t_ret0) * 1000, 2)
-
+            chunks = []
+            ret_insufficient = False
+            retrieval_ms = 0.0
             answer = ""
-            total_ms = retrieval_ms
-            pred_insufficient = ret_insufficient
+            total_ms = 0.0
+            pred_insufficient = False
 
-            if not args.retrieval_only:
+            if args.retrieval_only:
+                t_ret0 = time.time()
+                chunks, ret_insufficient = rag_retriever.retrieve(
+                    query=query,
+                    user_id=user_id,
+                    document_id=document_id,
+                    document_ids=document_ids,
+                    top_k=args.top_k,
+                    min_relevance=args.min_relevance,
+                )
+                retrieval_ms = round((time.time() - t_ret0) * 1000, 2)
+                total_ms = retrieval_ms
+                pred_insufficient = ret_insufficient
+            else:
                 t_tot0 = time.time()
                 req = RAGQueryRequest(
                     query=query,
@@ -359,15 +365,35 @@ def main() -> None:
                 )
                 resp = rag_pipeline.execute(req)
                 total_ms = round((time.time() - t_tot0) * 1000, 2)
+                retrieval_ms = total_ms
                 answer = resp.answer
                 pred_insufficient = resp.insufficient_context
+                # Reuse retrieved citations without running a second retrieval pass
+                chunks = [
+                    {
+                        "chunk_id": s.chunk_id,
+                        "document_id": s.document_id,
+                        "filename": s.document_name,
+                        "page_number": s.page_number,
+                        "relevance_score": s.relevance_score,
+                        "content": s.snippet,
+                    }
+                    for s in resp.sources
+                ]
 
                 if not expect_insufficient:
+                    from app.vector_store.chroma_client import chroma_store
+                    chunk_ids = [s.chunk_id for s in resp.sources]
+                    full_contexts = []
+                    if chunk_ids:
+                        fetched = chroma_store.collection.get(ids=chunk_ids, include=["documents"])
+                        id_to_doc = dict(zip(fetched.get("ids", []), fetched.get("documents", [])))
+                        full_contexts = [id_to_doc.get(cid, "") for cid in chunk_ids if id_to_doc.get(cid)]
                     ragas_rows.append(
                         {
                             "user_input": query,
                             "response": answer,
-                            "retrieved_contexts": [c.get("content", "") for c in chunks],
+                            "retrieved_contexts": full_contexts or [s.snippet for s in resp.sources],
                             "reference": ground_truth,
                         }
                     )

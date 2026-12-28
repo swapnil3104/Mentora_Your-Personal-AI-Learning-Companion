@@ -88,6 +88,11 @@ export const ExportMenu = ({ targetRef, title = 'diagram', vtype }) => {
           URL.revokeObjectURL(blobURL);
           setDownloading(false);
         };
+        image.onerror = () => {
+          console.error('Failed to decode SVG for PNG export.');
+          URL.revokeObjectURL(blobURL);
+          setDownloading(false);
+        };
         image.src = blobURL;
       } else {
         // Direct print/screenshot fallback

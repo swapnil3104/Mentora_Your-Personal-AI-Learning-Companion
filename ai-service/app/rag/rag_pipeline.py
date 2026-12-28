@@ -86,12 +86,17 @@ class RAGPipeline:
                 mode=mode_str,
             )
 
-            # 5. LLM Inference via Ollama
+            # 5. LLM Inference via Ollama (deterministic temperature=0.0 for factual standard Q&A)
+            inference_options = {
+                "temperature": 0.0 if mode_str == RAGMode.STANDARD.value else settings.LLM_TEMPERATURE
+            }
+            set_attr(span, "rag.temperature", inference_options["temperature"])
             try:
                 llm_result = ollama_client.generate(
                     prompt=prompt_data["prompt"],
                     system=prompt_data["system"],
                     model=target_model,
+                    options=inference_options,
                 )
                 raw_answer = llm_result.get("text", "")
                 thinking_trace = llm_result.get("thinking")
@@ -100,7 +105,7 @@ class RAGPipeline:
                 raise
 
             # 6. Response Cleaning and Grounding Verification
-            cleaned_answer = response_handler.clean_text(raw_answer)
+            cleaned_answer = response_handler.clean_text(raw_answer).replace("<\\|", "<|")
             detected_insufficient = response_handler.detect_insufficient_context(cleaned_answer)
 
             # 7. Programmatic Citations
@@ -197,12 +202,17 @@ class RAGPipeline:
                 "data": {"sources": [c.dict() for c in citations]}
             }
 
-            # 3. Stream tokens from Ollama
+            # 3. Stream tokens from Ollama (deterministic temperature=0.0 for factual standard Q&A)
+            inference_options = {
+                "temperature": 0.0 if mode_str == RAGMode.STANDARD.value else settings.LLM_TEMPERATURE
+            }
+            set_attr(span, "rag.temperature", inference_options["temperature"])
             accumulated: List[str] = []
             for token in ollama_client.generate_stream(
                 prompt=prompt_data["prompt"],
                 system=prompt_data["system"],
                 model=target_model,
+                options=inference_options,
             ):
                 accumulated.append(token)
                 yield {

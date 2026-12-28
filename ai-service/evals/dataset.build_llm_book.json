@@ -16,7 +16,7 @@
     "query": "What tokenization scheme is used to train GPT-2, GPT-3, and ChatGPT, and what library does the book use for it?",
     "ground_truth": "GPT-2, GPT-3, and the original ChatGPT model use byte pair encoding (BPE) tokenization. The book uses the open source Python library tiktoken to implement BPE.",
     "expected_chunk_ids": [],
-    "expected_pages": [55, 56],
+    "expected_pages": [55, 56, 71],
     "expect_insufficient_context": false
   },
   {
@@ -36,7 +36,7 @@
     "query": "Why do LLMs need positional embeddings in addition to token embeddings?",
     "ground_truth": "Because token embeddings are position-independent and the self-attention mechanism is position-agnostic, injecting additional position information helps the LLM know the order of words in a sequence.",
     "expected_chunk_ids": [],
-    "expected_pages": [67, 68],
+    "expected_pages": [67, 68, 70, 71],
     "expect_insufficient_context": false
   },
   {

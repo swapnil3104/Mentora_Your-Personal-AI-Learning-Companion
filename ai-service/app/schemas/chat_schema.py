@@ -13,7 +13,7 @@ class ChatGenerateRequest(BaseModel):
     )
     mode: RAGMode = Field(RAGMode.STANDARD, description="Response mode: 'standard' or 'simple_explanation'")
     top_k: int = Field(5, ge=1, le=20, description="Max chunks to retrieve")
-    min_relevance: float = Field(0.35, ge=0.0, le=1.0, description="Minimum relevance threshold")
+    min_relevance: float = Field(0.50, ge=0.0, le=1.0, description="Minimum relevance threshold")
     model: Optional[str] = Field(None, description="Override LLM model name")
 
 class ChatGenerateResponse(BaseModel):

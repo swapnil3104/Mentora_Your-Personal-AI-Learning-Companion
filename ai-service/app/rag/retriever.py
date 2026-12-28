@@ -8,6 +8,7 @@ from app.vector_store.chroma_client import chroma_store
 from app.core.config import settings
 from app.core.logging import logger
 from app.core.observability import start_span, set_attr, set_retrieval_documents
+from app.rag.reranker import reranker
 
 _TOKEN_RE = re.compile(r"[a-zA-Z0-9_]+(?:[-.][a-zA-Z0-9_]+)*")
 _STOPWORDS = {
@@ -32,6 +33,7 @@ class RAGRetriever:
         hybrid_enabled: Optional[bool] = None,
         relative_score_ratio: Optional[float] = None,
         hybrid_vector_weight: Optional[float] = None,
+        reranker_enabled: Optional[bool] = None,
     ):
         self.default_top_k = default_top_k if default_top_k is not None else settings.RAG_TOP_K
         self.default_min_relevance = (
@@ -51,6 +53,11 @@ class RAGRetriever:
             hybrid_vector_weight
             if hybrid_vector_weight is not None
             else settings.RAG_HYBRID_VECTOR_WEIGHT
+        )
+        self.reranker_enabled = (
+            reranker_enabled
+            if reranker_enabled is not None
+            else settings.RAG_RERANKER_ENABLED
         )
 
     def normalize_query(self, query: str) -> str:
@@ -261,14 +268,19 @@ class RAGRetriever:
             else:
                 ranked_chunks = relevant_chunks
 
-            # 7. Cap to top_k
-            final_chunks = ranked_chunks[:k]
+            # 7. Optional cross-encoder reranking (FlashRank ONNX) over top pool
+            if self.reranker_enabled and len(ranked_chunks) > 1:
+                rerank_pool = ranked_chunks[: max(k * 3, 15)]
+                final_chunks = reranker.rerank(norm_query, rerank_pool, top_k=k)
+            else:
+                final_chunks = ranked_chunks[:k]
 
             insufficient = len(final_chunks) == 0
             set_attr(span, "retrieval.raw_count", len(raw_chunks))
             set_attr(span, "retrieval.deduped_count", len(deduped))
             set_attr(span, "retrieval.after_filter_count", len(relevant_chunks))
             set_attr(span, "retrieval.final_count", len(final_chunks))
+            set_attr(span, "retrieval.reranker_enabled", self.reranker_enabled)
             set_attr(span, "retrieval.insufficient_context", insufficient)
             set_retrieval_documents(span, final_chunks)
 
@@ -276,7 +288,7 @@ class RAGRetriever:
                 f"Retrieved {len(final_chunks)} chunks for query '{norm_query}' "
                 f"(raw={len(raw_chunks)}, deduped={len(deduped)}, "
                 f"filtered={len(relevant_chunks)}, hybrid={self.hybrid_enabled}, "
-                f"insufficient={insufficient})"
+                f"rerank={self.reranker_enabled}, insufficient={insufficient})"
             )
 
             return final_chunks, insufficient

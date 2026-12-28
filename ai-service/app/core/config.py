@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # Chunking Configuration
     CHUNK_SIZE_TOKENS: int = 600
     CHUNK_OVERLAP_TOKENS: int = 90
+    CHUNK_CONTEXT_PREFIX: bool = True
+    CHUNK_CROSS_PAGE_OVERLAP: bool = True
+    PDF_FILTER_BOILERPLATE: bool = True
 
     # RAG Configuration
     RAG_TOP_K: int = 5
@@ -32,7 +35,9 @@ class Settings(BaseSettings):
     RAG_RELATIVE_SCORE_RATIO: float = 0.82
     RAG_HYBRID_ENABLED: bool = True
     RAG_HYBRID_VECTOR_WEIGHT: float = 0.80
-    RAG_MAX_CONTEXT_TOKENS: int = 3000
+    RAG_RERANKER_ENABLED: bool = True
+    RAG_RERANKER_MODEL: str = "ms-marco-MiniLM-L-12-v2"
+    RAG_MAX_CONTEXT_TOKENS: int = 3300
 
     # LLM Inference Configuration
     LLM_TEMPERATURE: float = 0.2

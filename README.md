@@ -102,10 +102,10 @@ Turn dense theoretical prose into clear, interactive visual aids:
 | **🕸️ Concept Maps** | Directional relationships between interconnected ideas | React Flow (`@xyflow/react`) |
 | **⚡ Flowcharts** | Algorithms, decision trees, procedural workflows | Mermaid.js (strict sandbox) |
 | **📊 Infographics** | High-level overviews, key facts, metric comparisons | Custom SVG / Cards |
-| **🔄 Process Diagrams** | Sequential steps, state transitions, prerequisites | React Flow (`@xyflow/react`) |
-| **🏛️ Architecture Diagrams** | System blueprints, component communication | React Flow (`@xyflow/react`) |
+| **🔄 Process Diagrams** | Sequential steps, state transitions, prerequisites | Mermaid.js (strict sandbox) |
+| **🏛️ Architecture Diagrams** | System blueprints, component communication | Mermaid.js (strict sandbox) |
 
-- **Interactive Canvas**: Pan, zoom, select nodes, and export diagrams as crisp **PNG** or **SVG** images.
+- **Interactive Canvas**: Pan, zoom, drag and edit node labels (React Flow), switch cleanly between saved diagrams, auto-match dark/light theme for Mermaid diagrams, and export diagrams as crisp **PNG** or **SVG** images.
 
 ---
 
@@ -338,7 +338,11 @@ Key runtime parameters can be adjusted via environment variables in `.env`:
 | `CHUNK_SIZE_TOKENS` | `600` | `400`–`800` | Token window size per extracted text chunk |
 | `CHUNK_OVERLAP_TOKENS` | `90` | `50`–`120` | Sliding window overlap tokens |
 | `RAG_TOP_K` | `5` | `3`–`8` | Number of semantic chunks retrieved per query |
-| `RAG_MIN_RELEVANCE` | `0.35` | `0.30`–`0.50` | Cosine similarity threshold for grounding |
+| `RAG_MIN_RELEVANCE` | `0.50` | `0.35`–`0.55` | Cosine similarity threshold for grounding |
+| `RAG_RELATIVE_SCORE_RATIO` | `0.82` | `0.75`–`0.90` | Relative cutoff ratio to drop low-scoring tail chunks |
+| `RAG_HYBRID_ENABLED` | `true` | `true` | Enables hybrid BM25 + dense vector RRF ranking |
+| `RAG_RERANKER_ENABLED` | `true` | `true` | Enables FlashRank cross-encoder reranking |
+| `RAG_RERANKER_MODEL` | `ms-marco-MiniLM-L-12-v2` | `ms-marco-MiniLM-L-12-v2` | Cross-encoder reranker model |
 | `LLM_TEMPERATURE` | `0.2` | `0.0`–`0.4` | Low temperature ensures strict factual adherence |
 | `LLM_NUM_CTX` | `4096` | `2048`–`8192` | Model context window token length |
 
@@ -364,6 +368,8 @@ Mentora maintains comprehensive automated test suites to ensure robust reliabili
 | **Vector Indexing & Search** | Dense Retrieval, Semantic Ranking, Cosine Thresholding | ✅ **100% Pass** |
 | **Citation Grounding** | Verbatim Extraction & Exact Page Number Matching | ✅ **100% Pass** |
 | **Visual Synthesis Validator** | JSON Schema Validation for all 6 Diagram Modalities | ✅ **100% Pass** |
+| **Backend Visualization API** | Auth, CRUD, Pagination, Cross-User Isolation (`backend/tests/visualization.test.js`) | ✅ **10/10 Pass** |
+| **Frontend Production Build** | Vite Bundle & Module Compilation (`npm run build`) | ✅ **Pass** |
 | **System Health & Orchestration** | Docker Container Health Probes & Reverse Proxy Routing | ✅ **100% Pass** |
 
 To run the unified quality assurance and verification test suite:
@@ -373,6 +379,9 @@ python test_suite.py
 
 # Run with live service probes (when services are running)
 python test_suite.py --live
+
+# Run backend visualization endpoint tests
+cd backend && node tests/visualization.test.js
 ```
 
 ---
